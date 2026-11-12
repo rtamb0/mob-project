@@ -6,7 +6,7 @@ import androidx.room3.PrimaryKey
 @Entity(tableName = "place")
 data class PlaceEntity (
     @PrimaryKey(autoGenerate = true)
-    val id: Int,
+    val id: Int = 0,
     var name: String,
     var location: String,
     val imageId: Int,
