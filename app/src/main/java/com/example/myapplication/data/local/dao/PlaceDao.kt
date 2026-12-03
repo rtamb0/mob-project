@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PlaceDao {
-    @Query("SELECT * FROM product ORDER BY name")
+    @Query("SELECT * FROM place ORDER BY name")
     fun observeAll(): Flow<List<PlaceEntity>>
 
     @Insert
