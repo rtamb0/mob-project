@@ -21,6 +21,7 @@ import com.example.myapplication.ui.home.Home
 import com.example.myapplication.ui.home.HomeScreen
 import com.example.myapplication.ui.post.Post
 import com.example.myapplication.ui.post.PostRoute
+import com.example.myapplication.ui.postdetail.PostDetailRoute
 
 @Composable
 fun AppNavigation() {
@@ -66,8 +67,17 @@ fun AppNavigation() {
                 app.postRepository,
                 app.userRepository,
                 onOpenDetail = { id ->
-                    navController.navigate(Detail(id = id))
+                    navController.navigate(PostDetailRoute(id = id))
                 }
+            )
+        }
+        composable<PostDetailRoute> { entry ->
+            val route = entry.toRoute<PostDetailRoute>()
+            PostDetailRoute(
+                postId = route.id,
+                postRepository = app.postRepository,
+                userRepository = app.userRepository,
+                onBack = { navController.popBackStack() }
             )
         }
         composable<Detail> { entry ->
