@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.repository.PostRepository
+import com.example.myapplication.data.repository.UserRepository
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -12,9 +13,14 @@ object Post
 
 @Composable
 fun PostRoute(
+    repository: PostRepository,
+    userRepo: UserRepository,
     onOpenDetail: (Int) -> Unit = {},
-    viewModel: PostViewModel = viewModel { PostViewModel(PostRepository()) }
 ) {
+    val viewModel = viewModel {
+        PostViewModel(repository, userRepo)
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     PostScreen(

@@ -5,10 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.myapplication.MyApplication
 import com.example.myapplication.R
 import com.example.myapplication.model.Place
 import com.example.myapplication.ui.detail.Detail
@@ -44,6 +46,9 @@ fun AppNavigation() {
         )
     }
 
+    val context = LocalContext.current
+    val app = context.applicationContext as MyApplication
+
     NavHost(
         navController = navController,
         startDestination = Post
@@ -58,6 +63,8 @@ fun AppNavigation() {
         }
         composable<Post> {
             PostRoute(
+                app.postRepository,
+                app.userRepository,
                 onOpenDetail = { id ->
                     navController.navigate(Detail(id = id))
                 }
