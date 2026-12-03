@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,12 @@ fun PostCard(post: Post, onOpenDetail: (Int) -> Unit = {}) {
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "By ${post.user?.username ?: "Unknown User"}",
+                style = MaterialTheme.typography.titleSmall,
+                fontStyle = FontStyle.Italic,
+                modifier = Modifier.padding(top = 4.dp)
             )
             Text(
                 text = post.body,

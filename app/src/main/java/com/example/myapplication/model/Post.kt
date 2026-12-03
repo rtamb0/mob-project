@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Parcelize
 data class Post(
     val id: Int,
+    var user: User? = null,
     val userId: Int,
     val title: String,
     val body: String
