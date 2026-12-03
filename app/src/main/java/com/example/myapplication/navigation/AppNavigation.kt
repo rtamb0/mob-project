@@ -46,7 +46,7 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Home
+        startDestination = Post
     ) {
         composable<Home> {
             HomeScreen(
