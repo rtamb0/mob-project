@@ -11,13 +11,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.myapplication.R
 import com.example.myapplication.model.Place
-import com.example.myapplication.ui.home.HomeScreen
-import com.example.myapplication.ui.home.Home
-import com.example.myapplication.ui.detail.DetailScreen
 import com.example.myapplication.ui.detail.Detail
+import com.example.myapplication.ui.detail.DetailScreen
 import com.example.myapplication.ui.edit.Edit
 import com.example.myapplication.ui.edit.EditRoute
-import com.example.myapplication.ui.edit.EditScreen
+import com.example.myapplication.ui.home.Home
+import com.example.myapplication.ui.home.HomeScreen
+import com.example.myapplication.ui.post.Post
+import com.example.myapplication.ui.post.PostRoute
 
 @Composable
 fun AppNavigation() {
@@ -47,13 +48,22 @@ fun AppNavigation() {
         navController = navController,
         startDestination = Home
     ) {
-        composable<Home> { HomeScreen(
-            placeList,
-            onOpenDetail = { id ->
-                navController.navigate(Detail(id = id))
-            }
-        ) }
-        composable<Detail> {  entry ->
+        composable<Home> {
+            HomeScreen(
+                placeList,
+                onOpenDetail = { id ->
+                    navController.navigate(Detail(id = id))
+                }
+            )
+        }
+        composable<Post> {
+            PostRoute(
+                onOpenDetail = { id ->
+                    navController.navigate(Detail(id = id))
+                }
+            )
+        }
+        composable<Detail> { entry ->
             val route = entry.toRoute<Detail>()
             val place = placeList.find { it.id == route.id }
 
@@ -63,7 +73,7 @@ fun AppNavigation() {
                 Text("Item not found")
             }
         }
-        composable<Edit> {  entry ->
+        composable<Edit> { entry ->
             val route = entry.toRoute<Edit>()
             val place = placeList.find { it.id == route.id }
 

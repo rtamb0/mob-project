@@ -1,0 +1,69 @@
+package com.example.myapplication.ui.post
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.components.PostCard
+
+@Composable
+fun PostScreen(
+    uiState: PostUiState,
+    onRetry: () -> Unit = {},
+    onOpenDetail: (Int) -> Unit = {}
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        when (uiState) {
+            is PostUiState.Loading -> {
+                CircularProgressIndicator()
+            }
+            is PostUiState.Empty -> {
+                Text(
+                    text = "No posts available.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+            is PostUiState.Error -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = uiState.message,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Button(onClick = onRetry) {
+                        Text("Retry")
+                    }
+                }
+            }
+            is PostUiState.Success -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(uiState.posts, key = { it.id }) { post ->
+                        PostCard(post = post, onOpenDetail = onOpenDetail)
+                    }
+                }
+            }
+        }
+    }
+}
