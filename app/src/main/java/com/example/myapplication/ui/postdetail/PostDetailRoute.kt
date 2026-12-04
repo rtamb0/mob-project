@@ -16,7 +16,8 @@ fun PostDetailRoute(
     postId: Int,
     postRepository: PostRepository,
     userRepository: UserRepository,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    onUserClick: (Int) -> Unit = {}
 ) {
     val viewModel = viewModel {
         PostDetailViewModel(postId, postRepository, userRepository)
@@ -27,6 +28,7 @@ fun PostDetailRoute(
     PostDetailScreen(
         uiState = uiState,
         onBack = onBack,
-        onRetry = viewModel::loadPostDetail
+        onRetry = viewModel::loadPostDetail,
+        onUserClick = onUserClick
     )
 }

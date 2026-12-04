@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.postdetail
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,8 @@ import androidx.compose.ui.unit.dp
 fun PostDetailScreen(
     uiState: PostDetailUiState,
     onBack: () -> Unit = {},
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onUserClick: (Int) -> Unit = {}
 ) {
     Box(
         modifier = Modifier
@@ -72,6 +74,7 @@ fun PostDetailScreen(
             }
             is PostDetailUiState.Success -> {
                 val postDetail = uiState.postDetail
+                val userId = postDetail.user?.id ?: postDetail.userId
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -94,7 +97,8 @@ fun PostDetailScreen(
                             Text(
                                 text = "Author: ${postDetail.user?.name} (@${postDetail.user?.username})",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.clickable { onUserClick(userId) }
                             )
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
