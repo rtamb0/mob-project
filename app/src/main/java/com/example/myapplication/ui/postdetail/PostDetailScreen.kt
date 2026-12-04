@@ -90,28 +90,12 @@ fun PostDetailScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            postDetail.user?.let { user ->
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = "Author: ${user.name} (@${user.username})",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "Email: ${user.email} | Phone: ${user.phone}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontStyle = FontStyle.Italic
-                                )
-                                Text(
-                                    text = "Company: ${user.company.name} - ${user.company.catchPhrase}",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                                Text(
-                                    text = "Address: ${user.address.street}, ${user.address.suite}, ${user.address.city}",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Author: ${postDetail.user?.name} (@${postDetail.user?.username})",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
                             Text(
