@@ -1,11 +1,21 @@
 package com.example.myapplication
 
 import android.app.Application
-import kotlin.getValue
+import com.example.myapplication.data.local.database.AppDatabase
 import com.example.myapplication.data.repository.PostRepository
 import com.example.myapplication.data.repository.UserRepository
 
 class MyApplication : Application() {
-    val postRepository by lazy { PostRepository() }
-    val userRepository by lazy { UserRepository() }
+
+    val database by lazy {
+        AppDatabase.getDatabase(this)
+    }
+
+    val postRepository by lazy {
+        PostRepository(database.postDao())
+    }
+
+    val userRepository by lazy {
+        UserRepository()
+    }
 }
