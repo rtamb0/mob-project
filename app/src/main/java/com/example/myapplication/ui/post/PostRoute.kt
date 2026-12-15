@@ -13,18 +13,16 @@ object Post
 
 @Composable
 fun PostRoute(
-    repository: PostRepository,
-    userRepo: UserRepository,
-    onOpenDetail: (Int) -> Unit = {},
+    viewModel: PostViewModel,
+    onOpenDetail: (Int) -> Unit
 ) {
-    val viewModel = viewModel {
-        PostViewModel(repository, userRepo)
-    }
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
     PostScreen(
         uiState = uiState,
+        searchQuery = searchQuery,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
         onRetry = viewModel::loadPosts,
         onOpenDetail = onOpenDetail
     )
