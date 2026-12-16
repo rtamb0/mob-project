@@ -25,8 +25,8 @@ fun AppNavigation() {
     ) {
         composable<Post> {
             PostRoute(
-                app.postRepository,
-                app.userRepository,
+                repository = app.postRepository,
+                userRepo = app.userRepository,
                 onOpenDetail = { id ->
                     navController.navigate(PostDetailRoute(id = id))
                 }

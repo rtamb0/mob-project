@@ -13,9 +13,14 @@ object Post
 
 @Composable
 fun PostRoute(
-    viewModel: PostViewModel,
-    onOpenDetail: (Int) -> Unit
+    repository: PostRepository,
+    userRepo: UserRepository,
+    onOpenDetail: (Int) -> Unit = {}
 ) {
+    val viewModel: PostViewModel = viewModel {
+        PostViewModel(repository, userRepo)
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
