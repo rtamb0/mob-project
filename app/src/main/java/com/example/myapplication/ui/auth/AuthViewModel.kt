@@ -44,16 +44,4 @@ class AuthViewModel(
             }
         }
     }
-
-    fun signOut() {
-        viewModelScope.launch {
-            authRepository.signOut()
-        }
-    }
-
-    fun simulateSessionExpired() {
-        viewModelScope.launch {
-            authRepository.simulateSessionExpired()
-        }
-    }
 }
