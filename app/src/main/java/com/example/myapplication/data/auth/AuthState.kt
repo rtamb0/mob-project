@@ -1,7 +1,8 @@
-package com.example.myapplication.ui.auth
+package com.example.myapplication.data.auth
 
-import com.example.myapplication.model.UserSession
-
+/**
+ * Sealed interface representing the authentication state lifecycle.
+ */
 sealed interface AuthState {
     data object Loading : AuthState
     data object SignedOut : AuthState

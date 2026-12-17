@@ -1,7 +1,7 @@
 package com.example.myapplication.data.repository
 
-import com.example.myapplication.model.UserSession
-import com.example.myapplication.ui.auth.AuthState
+import com.example.myapplication.data.auth.AuthState
+import com.example.myapplication.data.auth.UserSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
