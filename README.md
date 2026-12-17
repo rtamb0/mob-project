@@ -116,3 +116,33 @@ Setiap layar UI mengikuti pola arsitektur Android modern:
    # Install APK ke perangkat/emulator
    ./gradlew installDebug
    ```
+
+---
+
+## Authentication & Secure Session (Pertemuan 10)
+
+Proyek ini tetap menggunakan aplikasi TruthMedia dari Pertemuan 9. Provider yang dipilih adalah `FakeAuthProvider`, sehingga tugas berfokus pada arsitektur sesi tanpa meminta kredensial OAuth atau backend baru. Provider menerima username yang tidak kosong dan password minimal empat karakter; ini hanya simulasi lokal, bukan verifikasi identitas.
+
+### Batas Auth dan Navigasi
+
+* `AuthState` mewakili `Loading`, `SignedOut`, `SignedIn`, dan `Error`.
+* `AuthRepository` mengikuti pola repository yang sudah dipakai project dan menjadi boundary untuk pemulihan sesi, sign-in, sign-out, serta simulasi 401. Provider fake berada sebagai implementasi internal di file repository yang sama.
+* `AuthViewModel` mengekspos `StateFlow<AuthState>` read-only dan menangani aksi UI.
+* Saat cold launch tanpa sesi, state berubah dari `Loading` ke `SignedOut` dan hanya `AuthGraph` yang dibuat. `MainGraph` berisi daftar post, detail post, dan profil user, dan hanya dibuat ketika state `SignedIn`.
+* Manifest tidak mendaftarkan deep link ke layar protected. Saat signed out, route protected juga tidak ada di graph aktif, sehingga navigasi internal tidak dapat membukanya.
+
+### Perlakuan Sesi dan Token
+
+Sesi dan nilai token simulasi hanya disimpan di memori proses. Session tidak `Parcelable`, tidak ditulis ke DataStore/Room, dan token tidak ditampilkan di UI atau dicetak ke Logcat. Sesi hilang setelah proses aplikasi dihentikan; aplikasi kembali meminta sign-in. Provider ini hanya untuk praktikum dan tidak membuktikan identitas pengguna seperti autentikasi backend/OAuth.
+
+Menu **Session** pada header menyediakan simulasi 401. Opsi refresh berhasil memperbarui sesi satu kali. Opsi refresh ditolak menghapus sesi dan kembali ke sign-in. Setelah satu recovery berhasil, 401 berikutnya akan mengakhiri sesi; tidak ada loop refresh.
+
+### Pemeriksaan Manual
+
+1. Hapus data aplikasi atau lakukan cold launch tanpa sesi; layar sign-in harus tampil.
+2. Masukkan password kurang dari empat karakter; sign-in harus gagal dan tetap di AuthGraph. Password empat karakter atau lebih menjalankan simulasi sign-in.
+3. Setelah sign-in, daftar post dan detail protected dapat dibuka. Putar perangkat; state sesi tetap signed in.
+4. Pilih **Session → Simulate 401 (refresh succeeds)**; sesi pulih dan MainGraph tetap terbuka. Ulangi simulasi 401 pada sesi yang sama; aplikasi kembali ke sign-in tanpa mencoba refresh berulang.
+5. Sign in kembali, pilih **Session → Simulate 401 (refresh rejected)**; sesi dihapus dan AuthGraph tampil.
+6. Sign in lalu pilih **Session → Logout**; sesi dihapus dan layar sign-in tampil. Tombol Back tidak mengembalikan protected screen.
+7. Dengan cache post kosong dan internet mati, periksa pesan error dan tombol Retry pada layar post.

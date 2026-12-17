@@ -7,89 +7,154 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
+/** Repository boundary for the app's authentication and active-session lifecycle. */
 class AuthRepository {
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.SignedOut)
+    private val provider = FakeAuthProvider()
+    private val mutex = Mutex()
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
+    // This practice session intentionally exists only in process memory.
     private var currentSession: UserSession? = null
+    private var recoveryAttemptedForSession = false
 
-    suspend fun signIn(username: String, password: String): Result<UserSession> {
-        _authState.value = AuthState.Loading
-        return try {
-            delay(800)
-
-            if (username.isBlank() || password.isBlank()) {
-                val errorMsg = "Username and password cannot be empty"
-                _authState.value = AuthState.Error(errorMsg)
-                return Result.failure(IllegalArgumentException(errorMsg))
+    suspend fun restoreSession() {
+        mutex.withLock {
+            val session = currentSession
+            if (session == null || session.isExpired()) {
+                clearSession()
+            } else {
+                _authState.value = AuthState.SignedIn(session)
             }
-
-            if (password.length < 4) {
-                val errorMsg = "Password must be at least 4 characters"
-                _authState.value = AuthState.Error(errorMsg)
-                return Result.failure(IllegalArgumentException(errorMsg))
-            }
-
-            val session = UserSession(
-                userId = UUID.randomUUID().toString(),
-                username = username.trim(),
-                displayName = username.trim().replaceFirstChar { it.uppercase() },
-                token = "mock_access_token_${UUID.randomUUID()}",
-                refreshToken = "mock_refresh_token_${UUID.randomUUID()}",
-                expirationTimeMillis = System.currentTimeMillis() + (60 * 60 * 1000)
-            )
-
-            currentSession = session
-            _authState.value = AuthState.SignedIn(session)
-            Result.success(session)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            val errorMsg = e.message ?: "An unexpected error occurred during sign in"
-            _authState.value = AuthState.Error(errorMsg)
-            Result.failure(e)
         }
     }
+
+    suspend fun signIn(username: String, password: String): Result<UserSession> =
+        mutex.withLock {
+            currentSession = null
+            recoveryAttemptedForSession = false
+            _authState.value = AuthState.SignedOut
+
+            try {
+                provider.signIn(username, password).fold(
+                    onSuccess = { session ->
+                        currentSession = session
+                        _authState.value = AuthState.SignedIn(session)
+                        Result.success(session)
+                    },
+                    onFailure = { error ->
+                        _authState.value = AuthState.Error(
+                            error.message ?: "Sign in failed. Please try again."
+                        )
+                        Result.failure(error)
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _authState.value = AuthState.Error(
+                    e.message ?: "Sign in failed. Please try again."
+                )
+                Result.failure(e)
+            }
+        }
 
     suspend fun signOut() {
-        currentSession = null
-        _authState.value = AuthState.SignedOut
+        mutex.withLock { clearSession() }
     }
 
-    suspend fun simulateSessionExpired() {
-        val session = currentSession
-        if (session != null) {
-            val expiredSession = session.copy(expirationTimeMillis = System.currentTimeMillis() - 1000)
+    suspend fun simulateSessionExpired(refreshSucceeds: Boolean): Boolean =
+        mutex.withLock {
+            val session = currentSession
+            if (session == null || recoveryAttemptedForSession) {
+                clearSession()
+                return@withLock false
+            }
+
+            recoveryAttemptedForSession = true
+            val expiredSession = session.copy(
+                expirationTimeMillis = System.currentTimeMillis() - 1
+            )
             currentSession = expiredSession
 
-            val recovered = refreshTokenOrRecover()
-            if (!recovered) {
-                signOut()
+            try {
+                provider.refreshSession(expiredSession, refreshSucceeds).fold(
+                    onSuccess = { refreshedSession ->
+                        currentSession = refreshedSession
+                        _authState.value = AuthState.SignedIn(refreshedSession)
+                        true
+                    },
+                    onFailure = {
+                        clearSession()
+                        false
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                clearSession()
+                false
             }
-        } else {
-            signOut()
         }
+
+    private fun clearSession() {
+        currentSession = null
+        recoveryAttemptedForSession = false
+        _authState.value = AuthState.SignedOut
+    }
+}
+
+/** Local practice provider; it does not validate identity with a backend. */
+private class FakeAuthProvider {
+    suspend fun signIn(username: String, password: String): Result<UserSession> {
+        delay(500)
+
+        if (username.isBlank() || password.isBlank()) {
+            return Result.failure(IllegalArgumentException("Username and password cannot be empty"))
+        }
+        if (password.length < MIN_PASSWORD_LENGTH) {
+            return Result.failure(IllegalArgumentException("Password must be at least 4 characters"))
+        }
+
+        val normalizedUsername = username.trim()
+        return Result.success(
+            UserSession(
+                userId = UUID.randomUUID().toString(),
+                username = normalizedUsername,
+                displayName = normalizedUsername.replaceFirstChar { it.uppercase() },
+                accessToken = createOpaqueValue(),
+                refreshToken = createOpaqueValue(),
+                expirationTimeMillis = System.currentTimeMillis() + SESSION_DURATION_MILLIS
+            )
+        )
     }
 
-    suspend fun refreshTokenOrRecover(): Boolean {
-        val session = currentSession ?: return false
-        return try {
-            delay(500)
-            val newSession = session.copy(
-                token = "mock_refreshed_token_${UUID.randomUUID()}",
-                expirationTimeMillis = System.currentTimeMillis() + (60 * 60 * 1000)
-            )
-            currentSession = newSession
-            _authState.value = AuthState.SignedIn(newSession)
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            signOut()
-            false
+    suspend fun refreshSession(
+        session: UserSession,
+        refreshSucceeds: Boolean
+    ): Result<UserSession> {
+        delay(300)
+        if (!refreshSucceeds) {
+            return Result.failure(IllegalStateException("Session refresh was rejected"))
         }
+
+        return Result.success(
+            session.copy(
+                accessToken = createOpaqueValue(),
+                expirationTimeMillis = System.currentTimeMillis() + SESSION_DURATION_MILLIS
+            )
+        )
+    }
+
+    private fun createOpaqueValue(): String = UUID.randomUUID().toString()
+
+    private companion object {
+        const val MIN_PASSWORD_LENGTH = 4
+        const val SESSION_DURATION_MILLIS = 60 * 60 * 1000L
     }
 }

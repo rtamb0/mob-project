@@ -9,7 +9,7 @@ data class UserSession(
     val userId: String,
     val username: String,
     val displayName: String,
-    val token: String,
+    val accessToken: String,
     val refreshToken: String,
     val expirationTimeMillis: Long
 ) {

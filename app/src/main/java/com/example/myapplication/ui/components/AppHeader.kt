@@ -7,27 +7,29 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.myapplication.MyApplication
 import com.example.myapplication.data.auth.AuthState
-import kotlinx.coroutines.launch
 
 @Composable
-fun AppHeader() {
-    val context = LocalContext.current
-    val app = context.applicationContext as MyApplication
-    val authState by app.authRepository.authState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+fun AppHeader(
+    authState: AuthState,
+    sessionNotice: String?,
+    onLogout: () -> Unit,
+    onSimulateSessionExpired: (refreshSucceeds: Boolean) -> Unit
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -44,25 +46,58 @@ fun AppHeader() {
                 style = MaterialTheme.typography.titleLarge
             )
             if (authState is AuthState.SignedIn) {
-                val session = (authState as AuthState.SignedIn).session
+                val session = authState.session
                 Text(
                     text = "Signed in as @${session.username}",
                     color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.bodySmall
                 )
+                if (sessionNotice != null) {
+                    Text(
+                        text = sessionNotice,
+                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.8f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
 
         if (authState is AuthState.SignedIn) {
-            OutlinedButton(
-                onClick = {
-                    scope.launch { app.authRepository.signOut() }
-                },
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSecondary
-                )
-            ) {
-                Text("Logout", style = MaterialTheme.typography.labelMedium)
+            Column(horizontalAlignment = Alignment.End) {
+                OutlinedButton(
+                    onClick = { menuExpanded = true },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
+                ) {
+                    Text("Session", style = MaterialTheme.typography.labelMedium)
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Simulate 401 (refresh succeeds)") },
+                        onClick = {
+                            menuExpanded = false
+                            onSimulateSessionExpired(true)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Simulate 401 (refresh rejected)") },
+                        onClick = {
+                            menuExpanded = false
+                            onSimulateSessionExpired(false)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Logout") },
+                        onClick = {
+                            menuExpanded = false
+                            onLogout()
+                        }
+                    )
+                }
             }
         }
     }

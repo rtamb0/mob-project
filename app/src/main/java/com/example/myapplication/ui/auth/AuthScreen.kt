@@ -97,18 +97,19 @@ fun AuthScreen(
                     )
                 )
 
-                if (uiState.errorMessage != null) {
+                val errorMessage = uiState.errorMessage ?: (authState as? AuthState.Error)?.message
+                if (errorMessage != null) {
                     Text(
-                        text = uiState.errorMessage,
+                        text = errorMessage,
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
-                if (authState is AuthState.Error) {
+                if (uiState.noticeMessage != null) {
                     Text(
-                        text = authState.message,
-                        color = MaterialTheme.colorScheme.error,
+                        text = uiState.noticeMessage,
+                        color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
