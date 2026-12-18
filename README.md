@@ -135,14 +135,14 @@ Proyek ini tetap menggunakan aplikasi TruthMedia dari Pertemuan 9. Provider yang
 
 Sesi dan nilai token simulasi hanya disimpan di memori proses. Session tidak `Parcelable`, tidak ditulis ke DataStore/Room, dan token tidak ditampilkan di UI atau dicetak ke Logcat. Sesi hilang setelah proses aplikasi dihentikan; aplikasi kembali meminta sign-in. Provider ini hanya untuk praktikum dan tidak membuktikan identitas pengguna seperti autentikasi backend/OAuth.
 
-Menu **Session** pada header menyediakan simulasi 401. Opsi refresh berhasil memperbarui sesi satu kali. Opsi refresh ditolak menghapus sesi dan kembali ke sign-in. Setelah satu recovery berhasil, 401 berikutnya akan mengakhiri sesi; tidak ada loop refresh.
+Menu **Session** pada header menyediakan simulasi 401. Setiap simulasi hanya menjalankan satu permintaan refresh. Refresh berhasil memperbarui sesi dan simulasi berikutnya tetap dapat berhasil; refresh yang ditolak menghapus sesi dan kembali ke sign-in. Tidak ada retry rekursif sehingga refresh tidak berulang dalam satu simulasi.
 
 ### Pemeriksaan Manual
 
 1. Hapus data aplikasi atau lakukan cold launch tanpa sesi; layar sign-in harus tampil.
 2. Masukkan password kurang dari empat karakter; sign-in harus gagal dan tetap di AuthGraph. Password empat karakter atau lebih menjalankan simulasi sign-in.
 3. Setelah sign-in, daftar post dan detail protected dapat dibuka. Putar perangkat; state sesi tetap signed in.
-4. Pilih **Session → Simulate 401 (refresh succeeds)**; sesi pulih dan MainGraph tetap terbuka. Ulangi simulasi 401 pada sesi yang sama; aplikasi kembali ke sign-in tanpa mencoba refresh berulang.
+4. Pilih **Session → Simulate 401 (refresh succeeds)**; sesi pulih dan MainGraph tetap terbuka. Ulangi simulasi sukses; sesi tetap signed in karena setiap simulasi mewakili 401 baru.
 5. Sign in kembali, pilih **Session → Simulate 401 (refresh rejected)**; sesi dihapus dan AuthGraph tampil.
 6. Sign in lalu pilih **Session → Logout**; sesi dihapus dan layar sign-in tampil. Tombol Back tidak mengembalikan protected screen.
 7. Dengan cache post kosong dan internet mati, periksa pesan error dan tombol Retry pada layar post.

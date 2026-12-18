@@ -19,7 +19,6 @@ class AuthRepository {
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
     private var currentSession: UserSession? = null
-    private var recoveryAttemptedForSession = false
 
     suspend fun restoreSession() {
         mutex.withLock {
@@ -35,7 +34,6 @@ class AuthRepository {
     suspend fun signIn(username: String, password: String): Result<UserSession> =
         mutex.withLock {
             currentSession = null
-            recoveryAttemptedForSession = false
             _authState.value = AuthState.SignedOut
 
             try {
@@ -69,12 +67,11 @@ class AuthRepository {
     suspend fun simulateSessionExpired(refreshSucceeds: Boolean): Boolean =
         mutex.withLock {
             val session = currentSession
-            if (session == null || recoveryAttemptedForSession) {
+            if (session == null) {
                 clearSession()
                 return@withLock false
             }
 
-            recoveryAttemptedForSession = true
             val expiredSession = session.copy(
                 expirationTimeMillis = System.currentTimeMillis() - 1
             )
@@ -102,7 +99,6 @@ class AuthRepository {
 
     private fun clearSession() {
         currentSession = null
-        recoveryAttemptedForSession = false
         _authState.value = AuthState.SignedOut
     }
 }
