@@ -60,7 +60,6 @@ private fun AuthGraph(authViewModel: AuthViewModel) {
     }
 }
 
-/** Only composed while SignedIn, so protected routes are absent from the signed-out graph. */
 @Composable
 private fun MainGraph(
     postRepository: PostRepository,

@@ -11,7 +11,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
-/** Repository boundary for the app's authentication and active-session lifecycle. */
 class AuthRepository {
 
     private val provider = FakeAuthProvider()
@@ -19,7 +18,6 @@ class AuthRepository {
     private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
-    // This practice session intentionally exists only in process memory.
     private var currentSession: UserSession? = null
     private var recoveryAttemptedForSession = false
 
@@ -109,7 +107,6 @@ class AuthRepository {
     }
 }
 
-/** Local practice provider; it does not validate identity with a backend. */
 private class FakeAuthProvider {
     suspend fun signIn(username: String, password: String): Result<UserSession> {
         delay(500)

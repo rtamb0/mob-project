@@ -1,8 +1,5 @@
 package com.example.myapplication.data.auth
 
-/**
- * Sealed interface representing the authentication state lifecycle.
- */
 sealed interface AuthState {
     data object Loading : AuthState
     data object SignedOut : AuthState
