@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp.logging.interceptor)
+    implementation(libs.play.services.location)
     implementation(
         libs.androidx.datastore.preferences
     )
