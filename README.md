@@ -146,3 +146,23 @@ Menu **Session** pada header menyediakan simulasi 401. Setiap simulasi hanya men
 5. Sign in kembali, pilih **Session → Simulate 401 (refresh rejected)**; sesi dihapus dan AuthGraph tampil.
 6. Sign in lalu pilih **Session → Logout**; sesi dihapus dan layar sign-in tampil. Tombol Back tidak mengembalikan protected screen.
 7. Dengan cache post kosong dan internet mati, periksa pesan error dan tombol Retry pada layar post.
+
+## Lokasi Saya — Catatan Belanja (Pertemuan 11)
+
+Kartu **Lokasi Saya** bertema catatan belanja pada layar utama membuka halaman lokasi. Pengguna dapat menulis nama toko dan meminta estimasi koordinat perangkat. Fitur ini menggunakan `ACCESS_COARSE_LOCATION` saja, meminta izin setelah tombol ditekan, dan membaca lokasi satu kali melalui `FusedLocationProviderClient.getCurrentLocation()` dengan prioritas seimbang. Koordinat dibulatkan untuk tampilan dan tidak disimpan atau dikirim ke server.
+
+Kode mengikuti struktur fitur yang sudah digunakan project:
+
+* `data/device/LocationRepository.kt` menjadi batas akses Google Play services, memeriksa izin, dan menangani hasil kosong atau exception.
+* `ui/location/LocationViewModel.kt` mengekspos state melalui `StateFlow`; `LocationRoute.kt` menangani permission launcher dan sinkronisasi izin saat layar kembali aktif.
+* `ui/location/LocationScreen.kt` menampilkan state idle, loading, sukses, izin ditolak, dan lokasi tidak tersedia.
+* `navigation/AppNavigation.kt` mendaftarkan destination yang hanya tersedia di graph saat pengguna signed in.
+
+Dependency lokasi sudah dideklarasikan melalui version catalog sebagai `com.google.android.gms:play-services-location:21.4.0`.
+
+### Pemeriksaan manual lokasi
+
+1. Buka kartu **Lokasi toko**, tekan **Lokasi Saya**, lalu izinkan lokasi perkiraan. Halaman harus menampilkan estimasi latitude dan longitude.
+2. Tolak permintaan izin. Halaman harus menampilkan status izin ditolak dan tetap dapat digunakan tanpa crash.
+3. Matikan layanan lokasi (atau kosongkan lokasi emulator), lalu coba lagi. Halaman harus menampilkan status lokasi tidak tersedia dan tombol dapat dicoba kembali.
+4. Kembali ke halaman utama, ubah izin aplikasi lewat Settings, lalu buka **Lokasi Saya** lagi. Halaman membaca ulang izin ketika aktif; lokasi baru hanya diambil setelah tombol ditekan.
