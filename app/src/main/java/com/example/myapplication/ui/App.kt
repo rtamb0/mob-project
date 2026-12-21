@@ -47,7 +47,8 @@ fun App() {
                 authState = authState,
                 authViewModel = authViewModel,
                 postRepository = app.postRepository,
-                userRepository = app.userRepository
+                userRepository = app.userRepository,
+                locationRepository = app.locationRepository
             )
         }
     }

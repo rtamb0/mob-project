@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.components.PostCard
+import com.example.myapplication.ui.location.ShoppingLocationCard
 
 @Composable
 fun PostScreen(
@@ -25,7 +26,8 @@ fun PostScreen(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onRetry: () -> Unit = {},
-    onOpenDetail: (Int) -> Unit = {}
+    onOpenDetail: (Int) -> Unit = {},
+    onOpenLocation: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -33,6 +35,7 @@ fun PostScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        ShoppingLocationCard(onClick = onOpenLocation)
 
         OutlinedTextField(
             value = searchQuery,

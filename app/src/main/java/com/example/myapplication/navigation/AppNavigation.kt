@@ -11,12 +11,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.myapplication.data.auth.AuthState
+import com.example.myapplication.data.device.LocationRepository
 import com.example.myapplication.data.repository.PostRepository
 import com.example.myapplication.data.repository.UserRepository
 import com.example.myapplication.ui.auth.AuthRoute
 import com.example.myapplication.ui.auth.AuthViewModel
 import com.example.myapplication.ui.post.Post
 import com.example.myapplication.ui.post.PostRoute
+import com.example.myapplication.ui.location.LocationRoute
+import com.example.myapplication.ui.location.LocationScreenRoute
 import com.example.myapplication.ui.postdetail.PostDetailRoute
 import com.example.myapplication.ui.userdetail.UserDetailRoute
 
@@ -25,7 +28,8 @@ fun AppNavigation(
     authState: AuthState,
     authViewModel: AuthViewModel,
     postRepository: PostRepository,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    locationRepository: LocationRepository
 ) {
     when (authState) {
         AuthState.Loading -> {
@@ -39,7 +43,8 @@ fun AppNavigation(
 
         is AuthState.SignedIn -> MainGraph(
             postRepository = postRepository,
-            userRepository = userRepository
+            userRepository = userRepository,
+            locationRepository = locationRepository
         )
 
         else -> AuthGraph(authViewModel)
@@ -63,7 +68,8 @@ private fun AuthGraph(authViewModel: AuthViewModel) {
 @Composable
 private fun MainGraph(
     postRepository: PostRepository,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    locationRepository: LocationRepository
 ) {
     val navController = rememberNavController()
 
@@ -75,9 +81,18 @@ private fun MainGraph(
             PostRoute(
                 repository = postRepository,
                 userRepo = userRepository,
+                onOpenLocation = {
+                    navController.navigate(LocationScreenRoute)
+                },
                 onOpenDetail = { id ->
                     navController.navigate(PostDetailRoute(id = id))
                 }
+            )
+        }
+        composable<LocationScreenRoute> {
+            LocationRoute(
+                repository = locationRepository,
+                onBack = { navController.popBackStack() }
             )
         }
         composable<PostDetailRoute> { entry ->

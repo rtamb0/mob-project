@@ -15,6 +15,7 @@ object Post
 fun PostRoute(
     repository: PostRepository,
     userRepo: UserRepository,
+    onOpenLocation: () -> Unit = {},
     onOpenDetail: (Int) -> Unit = {}
 ) {
     val viewModel: PostViewModel = viewModel {
@@ -29,6 +30,7 @@ fun PostRoute(
         searchQuery = searchQuery,
         onSearchQueryChange = viewModel::onSearchQueryChange,
         onRetry = viewModel::loadPosts,
-        onOpenDetail = onOpenDetail
+        onOpenDetail = onOpenDetail,
+        onOpenLocation = onOpenLocation
     )
 }
