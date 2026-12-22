@@ -153,7 +153,7 @@ Kartu **Lokasi Saya** bertema catatan belanja pada layar utama membuka halaman l
 
 Kode mengikuti struktur fitur yang sudah digunakan project:
 
-* `data/device/LocationRepository.kt` menjadi batas akses Google Play services, memeriksa izin, dan menangani hasil kosong atau exception.
+* `data/repository/LocationRepository.kt` menjadi batas akses Google Play services, memeriksa izin, dan menangani hasil kosong atau exception.
 * `ui/location/LocationViewModel.kt` mengekspos state melalui `StateFlow`; `LocationRoute.kt` menangani permission launcher dan sinkronisasi izin saat layar kembali aktif.
 * `ui/location/LocationScreen.kt` menampilkan state idle, loading, sukses, izin ditolak, dan lokasi tidak tersedia.
 * `navigation/AppNavigation.kt` mendaftarkan destination yang hanya tersedia di graph saat pengguna signed in.

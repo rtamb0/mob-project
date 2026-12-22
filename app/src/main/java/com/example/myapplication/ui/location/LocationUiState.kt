@@ -1,6 +1,6 @@
 package com.example.myapplication.ui.location
 
-import com.example.myapplication.data.device.LocationCoordinates
+import com.example.myapplication.data.repository.LocationCoordinates
 
 sealed interface LocationUiState {
     data object Idle : LocationUiState

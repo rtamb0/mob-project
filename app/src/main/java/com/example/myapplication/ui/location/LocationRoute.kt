@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.core.content.ContextCompat
-import com.example.myapplication.data.device.LocationRepository
+import com.example.myapplication.data.repository.LocationRepository
 import kotlinx.serialization.Serializable
 
 @Serializable

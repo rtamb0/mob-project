@@ -11,8 +11,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.myapplication.data.auth.AuthState
-import com.example.myapplication.data.device.LocationRepository
 import com.example.myapplication.data.repository.PostRepository
+import com.example.myapplication.data.repository.LocationRepository
 import com.example.myapplication.data.repository.UserRepository
 import com.example.myapplication.ui.auth.AuthRoute
 import com.example.myapplication.ui.auth.AuthViewModel

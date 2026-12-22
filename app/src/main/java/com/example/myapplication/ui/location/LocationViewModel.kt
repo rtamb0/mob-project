@@ -2,8 +2,8 @@ package com.example.myapplication.ui.location
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myapplication.data.device.LocationFetchResult
-import com.example.myapplication.data.device.LocationRepository
+import com.example.myapplication.data.repository.LocationFetchResult
+import com.example.myapplication.data.repository.LocationRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
