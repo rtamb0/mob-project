@@ -63,7 +63,7 @@ class PostViewModel(
         }
 
     }.catch { e ->
-        emit(PostUiState.Error(e.message ?: "Gagal mengamati data"))
+        emit(PostUiState.Error(e.message ?: "Failed to observe posts"))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -87,7 +87,7 @@ class PostViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _refreshError.value = e.message ?: "Gagal memuat data"
+                _refreshError.value = e.message ?: "Failed to load posts"
             } finally {
                 _initialRefreshFinished.value = true
             }
