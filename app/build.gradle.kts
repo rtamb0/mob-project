@@ -26,6 +26,7 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
 
     implementation(libs.androidx.sqlite.framework)
+    implementation(libs.androidx.work.runtime.ktx)
 }
 
 android {

@@ -6,8 +6,14 @@ import com.example.myapplication.data.repository.LocationRepository
 import com.example.myapplication.data.repository.AuthRepository
 import com.example.myapplication.data.repository.PostRepository
 import com.example.myapplication.data.repository.UserRepository
+import com.example.myapplication.data.notification.ReminderNotification
 
 class MyApplication : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        ReminderNotification.createChannel(this)
+    }
 
     val database by lazy {
         AppDatabase.getDatabase(this)
