@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.components.PostCard
 import com.example.myapplication.ui.location.ShoppingLocationCard
+import androidx.compose.material3.OutlinedButton
 
 @Composable
 fun PostScreen(
@@ -27,7 +28,8 @@ fun PostScreen(
     onSearchQueryChange: (String) -> Unit,
     onRetry: () -> Unit = {},
     onOpenDetail: (Int) -> Unit = {},
-    onOpenLocation: () -> Unit = {}
+    onOpenLocation: () -> Unit = {},
+    onOpenReminder: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -36,6 +38,9 @@ fun PostScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ShoppingLocationCard(onClick = onOpenLocation)
+        OutlinedButton(onClick = onOpenReminder, modifier = Modifier.fillMaxWidth()) {
+            Text("Queue Summary Reminder")
+        }
 
         OutlinedTextField(
             value = searchQuery,

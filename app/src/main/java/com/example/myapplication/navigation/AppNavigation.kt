@@ -22,6 +22,8 @@ import com.example.myapplication.ui.location.LocationRoute
 import com.example.myapplication.ui.location.LocationScreenRoute
 import com.example.myapplication.ui.postdetail.PostDetailRoute
 import com.example.myapplication.ui.userdetail.UserDetailRoute
+import com.example.myapplication.ui.reminder.BackgroundReminderRoute
+import com.example.myapplication.ui.reminder.BackgroundReminderScreenRoute
 
 @Composable
 fun AppNavigation(
@@ -84,6 +86,7 @@ private fun MainGraph(
                 onOpenLocation = {
                     navController.navigate(LocationScreenRoute)
                 },
+                onOpenReminder = { navController.navigate(BackgroundReminderScreenRoute) },
                 onOpenDetail = { id ->
                     navController.navigate(PostDetailRoute(id = id))
                 }
@@ -94,6 +97,9 @@ private fun MainGraph(
                 repository = locationRepository,
                 onBack = { navController.popBackStack() }
             )
+        }
+        composable<BackgroundReminderScreenRoute> {
+            BackgroundReminderRoute(onBack = { navController.popBackStack() })
         }
         composable<PostDetailRoute> { entry ->
             val route = entry.toRoute<PostDetailRoute>()

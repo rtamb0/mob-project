@@ -16,6 +16,7 @@ fun PostRoute(
     repository: PostRepository,
     userRepo: UserRepository,
     onOpenLocation: () -> Unit = {},
+    onOpenReminder: () -> Unit = {},
     onOpenDetail: (Int) -> Unit = {}
 ) {
     val viewModel: PostViewModel = viewModel {
@@ -31,6 +32,7 @@ fun PostRoute(
         onSearchQueryChange = viewModel::onSearchQueryChange,
         onRetry = viewModel::loadPosts,
         onOpenDetail = onOpenDetail,
-        onOpenLocation = onOpenLocation
+        onOpenLocation = onOpenLocation,
+        onOpenReminder = onOpenReminder
     )
 }
