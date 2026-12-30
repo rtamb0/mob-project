@@ -44,11 +44,11 @@ fun LocationScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedButton(onClick = onBack) {
-            Text("Kembali")
+            Text("Back")
         }
 
         Text(
-            text = "Lokasi Saya",
+            text = "My Location",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -65,7 +65,7 @@ fun LocationScreen(
                     value = storeName,
                     onValueChange = onStoreNameChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nama toko") },
+                    label = { Text("Store name") },
                     singleLine = true
                 )
                 Button(
@@ -79,15 +79,15 @@ fun LocationScreen(
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.onPrimary
                         )
-                        Text("  Mencari lokasi...")
+                        Text("  Getting location...")
                     } else {
                         Text(
                             if (uiState == LocationUiState.PermissionDenied ||
                                 uiState == LocationUiState.Unavailable
                             ) {
-                                "Coba lagi"
+                                "Try again"
                             } else {
-                                "Ambil lokasi"
+                                "Get location"
                             }
                         )
                     }
@@ -118,13 +118,13 @@ private fun LocationResultContent(
         )
 
         LocationUiState.PermissionDenied -> Text(
-            text = "Izin lokasi ditolak.",
+            text = "Location permission denied.",
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
 
         LocationUiState.Unavailable -> Text(
-            text = "Lokasi tidak tersedia.",
+            text = "Location unavailable.",
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )

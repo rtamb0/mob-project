@@ -43,13 +43,13 @@ fun ShoppingLocationCard(onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Lokasi Saya",
+                    text = "My Location",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
-                text = "Buka",
+                text = "Open",
                 modifier = Modifier.padding(start = 8.dp),
                 color = ShoppingNoteAccent,
                 style = MaterialTheme.typography.labelLarge
